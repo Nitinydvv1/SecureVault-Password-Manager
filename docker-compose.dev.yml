@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  mongodb:
+    ports:
+      - "27017:27017" # Expose DB port to host during development (e.g. for Mongo Compass)
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: npm run dev
+    environment:
+      PORT: 5050
+      MONGO_URI: mongodb://mongodb:27017/securevault # No password required during simple dev setup
+      NODE_ENV: development
+    volumes:
+      - ./backend:/usr/src/app
+      - /usr/src/app/node_modules # Avoid overwriting container node_modules
+    ports:
+      - "5050:5050"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    command: npm run dev -- --host
+    read_only: false # Allow write during development
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Avoid overwriting container node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:5050/api

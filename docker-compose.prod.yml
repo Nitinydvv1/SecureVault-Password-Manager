@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  mongodb:
+    # Production MongoDB database hardening (no ports exposed on host)
+    restart: unless-stopped
+    command: ["--auth"]
+
+  backend:
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+    # Limit resources in production
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+
+  frontend:
+    restart: unless-stopped
+    read_only: true
+
+  nginx:
+    restart: unless-stopped
+    # Production Nginx volume mappings for SSL certificate automation
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - /var/www/certbot:/var/www/certbot:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256M
